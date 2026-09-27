@@ -1,0 +1,36 @@
+# Build artifacts
+build/
+Build/
+Debug/
+Release/
+bin/
+obj/
+
+# Compiled firmware
+*.elf
+*.hex
+*.bin
+*.map
+*.o
+*.a
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.bak
