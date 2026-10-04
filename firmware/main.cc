@@ -7,9 +7,9 @@
 #include "tensorflow/lite/micro/micro_mutable_op_resolver.h"
 #include "tensorflow/lite/schema/schema_generated.h"
 
-// ============================================================
+
 // TinyML Digital Twin telemetry registers
-// ============================================================
+
 
 #define TWIN_STATUS          (*(volatile uint32_t*)0x20000000)
 #define TWIN_ALLOC_STATUS    (*(volatile uint32_t*)0x20000004)
@@ -20,7 +20,7 @@
 #define TWIN_INVOKE_CYCLES   (*(volatile uint32_t*)0x20000018)  // DWT cycles: Invoke() only
 #define TWIN_ALLOC_CYCLES    (*(volatile uint32_t*)0x2000001C)  // DWT cycles: AllocateTensors() only
 
-// ---- Memory telemetry (valid once TWIN_MEM_VALID == 1, i.e. after AllocateTensors) ----
+// Memory telemetry (valid once TWIN_MEM_VALID == 1,  after AllocateTensors) 
 #define TWIN_REG(off)             (*(volatile uint32_t*)(0x20000000u + (off)))
 #define TWIN_ARENA_SIZE           TWIN_REG(0x20)  // configured tensor arena size (bytes)
 #define TWIN_ARENA_USED           TWIN_REG(0x24)  // arena bytes used (head + tail)
@@ -50,18 +50,17 @@
 extern const unsigned char small_int8_tflite[];
 extern const unsigned int small_int8_tflite_len;
 
-// ============================================================
+
 // Tensor arena
-// ============================================================
+
 
 constexpr int kTensorArenaSize = 96 * 1024;  // RecordingMicroAllocator needs ~1 KB headroom
 
 alignas(16)
 static uint8_t tensor_arena[kTensorArenaSize];
 
-// ============================================================
 // Digital Twin telemetry variables
-// ============================================================
+
 
 extern "C" {
 
@@ -74,15 +73,15 @@ volatile uint32_t twin_model_bytes  = 0;
 
 }
 
-// ============================================================
+
 // Main
-// ============================================================
+
 
 int main()
 {
-    // --------------------------------------------------------
+    
     // 1. Firmware boot
-    // --------------------------------------------------------
+  
 
     TWIN_STATUS        = TWIN_BOOT;
     TWIN_ALLOC_STATUS  = 0;
@@ -98,15 +97,15 @@ int main()
     DWT_CYCCNT  = 0;
     DWT_CTRL   |= 1u;           // CYCCNTENA
 
-    // --------------------------------------------------------
+    
     // 2. Record model size
-    // --------------------------------------------------------
+   
 
     twin_model_bytes = small_int8_tflite_len;
 
-    // --------------------------------------------------------
+   
     // 3. Parse model
-    // --------------------------------------------------------
+    
 
     const tflite::Model* model =
         tflite::GetModel(small_int8_tflite);
@@ -119,9 +118,9 @@ int main()
         while (1) {}
     }
 
-    // --------------------------------------------------------
+  
     // 4. Check schema
-    // --------------------------------------------------------
+
 
     if (model->version() != TFLITE_SCHEMA_VERSION)
     {
@@ -136,9 +135,8 @@ int main()
 
     TWIN_STATUS = TWIN_MODEL_OK;
 
-    // --------------------------------------------------------
     // 5. Operator resolver
-    // --------------------------------------------------------
+
 
     tflite::MicroMutableOpResolver<8> resolver;
 
@@ -191,9 +189,9 @@ int main()
         while (1) {}
     }
 
-    // --------------------------------------------------------
+  
     // 6. Create interpreter
-    // --------------------------------------------------------
+
 
     tflite::RecordingMicroInterpreter interpreter(
         model,
@@ -204,9 +202,8 @@ int main()
 
     TWIN_STATUS = TWIN_INTERPRETER_OK;
 
-    // --------------------------------------------------------
     // 7. Allocate tensors
-    // --------------------------------------------------------
+ 
 
     DWT_CYCCNT = 0;
     TfLiteStatus status = interpreter.AllocateTensors();
@@ -226,9 +223,9 @@ int main()
     TWIN_ALLOC_STATUS = 1;
     TWIN_STATUS = TWIN_ALLOCATED;
 
-    // --------------------------------------------------------
+    
     // 7b. Memory telemetry (arena usage + allocation counts)
-    // --------------------------------------------------------
+   
 
     {
         const tflite::RecordingMicroAllocator& rec =
@@ -264,9 +261,8 @@ int main()
         TWIN_MEM_VALID = 1;
     }
 
-    // --------------------------------------------------------
     // 8. Get input tensor
-    // --------------------------------------------------------
+   
 
     TfLiteTensor* input = interpreter.input(0);
 
@@ -280,18 +276,16 @@ int main()
 
     TWIN_INPUT_BYTES = input->bytes;
 
-    // --------------------------------------------------------
     // 9. Fill input
-    // --------------------------------------------------------
+   
 
     for (unsigned int i = 0; i < input->bytes; ++i)
     {
         input->data.int8[i] = 0;
     }
 
-    // --------------------------------------------------------
     // 10. Invoke model
-    // --------------------------------------------------------
+   
 
     DWT_CYCCNT = 0;
     status = interpreter.Invoke();
@@ -305,9 +299,9 @@ int main()
         while (1) {}
     }
 
-    // --------------------------------------------------------
+    
     // 11. Get output
-    // --------------------------------------------------------
+  
 
     TfLiteTensor* output = interpreter.output(0);
 
@@ -329,13 +323,13 @@ int main()
 
     TWIN_STATUS = TWIN_INFERENCE_DONE;
 
-    // --------------------------------------------------------
+   
     // 12. Hold final state
-    // --------------------------------------------------------
+
 
     while (1)
     {
     }
 
     return 0;
-}
+}
