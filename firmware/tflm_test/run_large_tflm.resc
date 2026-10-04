@@ -1,14 +1,18 @@
 mach create "stm32f446re"
 machine LoadPlatformDescription @C:\TinyML_DigitalTwin\platforms\stm32f446re.repl
-sysbus LoadELF @C:\TinyML_DigitalTwin\firmware\tflm_test\stm32f446re_tflm.elf
+sysbus LoadELF @C:\TinyML_DigitalTwin\firmware\tflm_test\large_tflm.elf
 
 # DWT cycles in Renode are derived from virtual time, so they scale with this value.
 # 180 = STM32F446RE max clock -> ~1 cycle per executed instruction (IPC = 1 model).
 cpu PerformanceInMips 180
 
-emulation RunFor "0.5"
+# Large needs ~563 million instructions to reach TWIN_STATUS = 5 (reference ConvPerChannel
+# kernel dominates). At 180 MIPS that is ~3.1 s of virtual time, so 0.5 s was far too short.
+# If TWIN_STATUS reads 4 below, AllocateTensors finished but Invoke() is still running:
+# increase this value (do not change anything else).
+emulation RunFor "4"
 
-echo "TWIN_STATUS    (5 = inference done, 0xFF = error)"
+echo "TWIN_STATUS    (5 = inference done, 0xFF = error, 4 = still running)"
 sysbus ReadDoubleWord 0x20000000
 echo "ALLOC_STATUS"
 sysbus ReadDoubleWord 0x20000004
@@ -41,31 +45,28 @@ sysbus ReadDoubleWord 0x20000034
 echo "ALLOC_TOTAL_COUNT"
 sysbus ReadDoubleWord 0x20000038
 
+# Allocation records exactly as large_main.cc writes them: requested / used / count
 echo "---- ALLOCATION RECORDS: requested / used / count ----"
 echo "EvalTensorData"
+sysbus ReadDoubleWord 0x2000003C
 sysbus ReadDoubleWord 0x20000040
 sysbus ReadDoubleWord 0x20000044
-sysbus ReadDoubleWord 0x20000048
 echo "PersistentTfLiteTensor"
+sysbus ReadDoubleWord 0x20000048
 sysbus ReadDoubleWord 0x2000004C
 sysbus ReadDoubleWord 0x20000050
-sysbus ReadDoubleWord 0x20000054
 echo "TensorQuantization"
+sysbus ReadDoubleWord 0x20000054
 sysbus ReadDoubleWord 0x20000058
 sysbus ReadDoubleWord 0x2000005C
-sysbus ReadDoubleWord 0x20000060
 echo "PersistentBuffer"
+sysbus ReadDoubleWord 0x20000060
 sysbus ReadDoubleWord 0x20000064
 sysbus ReadDoubleWord 0x20000068
-sysbus ReadDoubleWord 0x2000006C
 echo "NodeAndRegistration"
+sysbus ReadDoubleWord 0x2000006C
 sysbus ReadDoubleWord 0x20000070
 sysbus ReadDoubleWord 0x20000074
-sysbus ReadDoubleWord 0x20000078
-echo "OpData"
-sysbus ReadDoubleWord 0x2000007C
-sysbus ReadDoubleWord 0x20000080
-sysbus ReadDoubleWord 0x20000084
 
 echo "INSTRUCTIONS executed since boot"
 cpu ExecutedInstructions
