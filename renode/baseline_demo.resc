@@ -1,0 +1,9 @@
+mach create
+
+machine LoadPlatformDescription @C:\TinyML_DigitalTwin\platforms\stm32f446re.repl
+
+showAnalyzer uart2
+
+sysbus LoadBinary C:\TinyML_DigitalTwin\firmware\stm32f446re_test.bin 0x08000000
+
+start

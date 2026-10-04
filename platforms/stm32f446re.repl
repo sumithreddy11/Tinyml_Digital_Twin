@@ -2,10 +2,10 @@ fsmcBank1: Memory.MappedMemory @ sysbus 0x60000000
     size: 0x10000000
 
 sram: Memory.MappedMemory @ sysbus 0x20000000
-    size: 0x00040000
+    size: 0x00020000
 
 flash: Memory.MappedMemory @ sysbus 0x08000000
-    size: 0x200000
+    size: 0x80000
 
 flash_controller: MTD.STM32F4_FlashController @ {
         sysbus 0x40023C00;
@@ -43,6 +43,8 @@ nvic: IRQControllers.NVIC @ sysbus 0xE000E000
 cpu: CPU.CortexM @ sysbus
     cpuType: "cortex-m4"
     nvic: nvic
+dwt: Miscellaneous.DWT @ sysbus 0xE0001000
+    frequency: 180000000
 
 pwr: Miscellaneous.STM32_PWR @ sysbus 0x40007000
 

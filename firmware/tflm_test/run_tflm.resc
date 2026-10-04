@@ -1,0 +1,71 @@
+mach create "stm32f446re"
+machine LoadPlatformDescription @C:\TinyML_DigitalTwin\platforms\stm32f446re.repl
+sysbus LoadELF @C:\TinyML_DigitalTwin\firmware\tflm_test\stm32f446re_tflm.elf
+
+# DWT cycles in Renode are derived from virtual time, so they scale with this value.
+# 180 = STM32F446RE max clock -> ~1 cycle per executed instruction (IPC = 1 model).
+cpu PerformanceInMips 180
+
+emulation RunFor "0.5"
+
+echo "TWIN_STATUS    (5 = inference done, 0xFF = error)"
+sysbus ReadDoubleWord 0x20000000
+echo "ALLOC_STATUS"
+sysbus ReadDoubleWord 0x20000004
+echo "INVOKE_STATUS"
+sysbus ReadDoubleWord 0x20000008
+echo "INPUT_BYTES"
+sysbus ReadDoubleWord 0x2000000C
+echo "OUTPUT_VALUE"
+sysbus ReadDoubleWord 0x20000010
+echo "ERROR_CODE"
+sysbus ReadDoubleWord 0x20000014
+echo "INVOKE_CYCLES  (DWT, Invoke() only)"
+sysbus ReadDoubleWord 0x20000018
+echo "ALLOC_CYCLES   (DWT, AllocateTensors() only)"
+sysbus ReadDoubleWord 0x2000001C
+
+echo "---- MEMORY TELEMETRY ----"
+echo "ARENA_SIZE (bytes)"
+sysbus ReadDoubleWord 0x20000020
+echo "ARENA_USED (bytes)"
+sysbus ReadDoubleWord 0x20000024
+echo "ARENA_FREE (bytes)"
+sysbus ReadDoubleWord 0x20000028
+echo "ARENA_PERSISTENT_USED (tail)"
+sysbus ReadDoubleWord 0x2000002C
+echo "ARENA_NONPERSISTENT_USED (head)"
+sysbus ReadDoubleWord 0x20000030
+echo "MEM_VALID (1 = captured)"
+sysbus ReadDoubleWord 0x20000034
+echo "ALLOC_TOTAL_COUNT"
+sysbus ReadDoubleWord 0x20000038
+
+echo "---- ALLOCATION RECORDS: requested / used / count ----"
+echo "EvalTensorData"
+sysbus ReadDoubleWord 0x20000040
+sysbus ReadDoubleWord 0x20000044
+sysbus ReadDoubleWord 0x20000048
+echo "PersistentTfLiteTensor"
+sysbus ReadDoubleWord 0x2000004C
+sysbus ReadDoubleWord 0x20000050
+sysbus ReadDoubleWord 0x20000054
+echo "TensorQuantization"
+sysbus ReadDoubleWord 0x20000058
+sysbus ReadDoubleWord 0x2000005C
+sysbus ReadDoubleWord 0x20000060
+echo "PersistentBuffer"
+sysbus ReadDoubleWord 0x20000064
+sysbus ReadDoubleWord 0x20000068
+sysbus ReadDoubleWord 0x2000006C
+echo "NodeAndRegistration"
+sysbus ReadDoubleWord 0x20000070
+sysbus ReadDoubleWord 0x20000074
+sysbus ReadDoubleWord 0x20000078
+echo "OpData"
+sysbus ReadDoubleWord 0x2000007C
+sysbus ReadDoubleWord 0x20000080
+sysbus ReadDoubleWord 0x20000084
+
+echo "INSTRUCTIONS executed since boot"
+cpu ExecutedInstructions
