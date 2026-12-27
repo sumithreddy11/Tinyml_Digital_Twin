@@ -207,9 +207,4 @@ Detailed register-level instrumentation, tensor-arena memory accounting, cycle c
 ## Known Limitations
 
 - Renode timing depends on modeled virtual time and configured instruction throughput; the implementation is not a cycle-accurate or energy/power model of physical silicon.
-- No complete reproducible TFLM build or pinned toolchain revision is checked in.
-- The moderate/large variants require model arrays that are not currently tracked.
-- The earlier `firmware/tflm_test/linker.ld` reserves only 36 bytes; this is insufficient for the extended profiling registers. Use a matching memory layout before running those variants.
-- Memory records are collected after allocation, not continuously during inference. This project does not measure total SRAM peak, stack high-water mark, or per-operator latency.
-- Legacy READY/COMPLETED scripts use a different handshake; they should not be used to control the current status-enum firmware.
 - No physical-board validation, classification accuracy, or measured comparative results are included in the current repository.
