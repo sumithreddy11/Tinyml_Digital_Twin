@@ -87,33 +87,7 @@ flowchart TB
 | Language / toolchain | C++, C, ARM Thumb assembly / GNU Arm Embedded toolchain |
 | Host scripting | Renode monitor and embedded Python scripts |
 
-## Repository Structure
 
-```text
-Tinyml_Digital_Twin/
-├── firmware/
-│   ├── main.cc                     # Instrumented small-model firmware
-│   ├── startup.s                   # Reset and memory initialization
-│   ├── linker.ld                   # Flash/SRAM and telemetry reservation
-│   ├── syscalls.c                   # Bare-metal library stubs
-│   ├── Makefile                     # Legacy baseline build
-│   └── tflm_test/
-│       ├── main.cc                  # Basic small-model inference / timing
-│       ├── model_data.cc            # Embedded small INT8 model
-│       ├── moderate_main_FINAL.cc   # Moderate-model profiling variant
-│       ├── large_main.cc            # Large-model profiling variant
-│       ├── startup.s                # Startup with FPU enable
-│       ├── linker.ld                # Earlier telemetry memory layout
-│       └── run_large_tflm.resc      # Large-workload Renode run/readout
-├── models/
-│   └── small_int8.tflite             # Tracked quantized model
-├── platforms/
-│   └── stm32f446re.repl             # Virtual MCU definition
-├── renode/                          # Baseline and profiling experiments
-├── model_inspector.cc               # Host-side FlatBuffer inspection
-└── docs/
-    └── technical-design.md         # Implementation and profiling details
-```
 
 ## Firmware Workflow
 
